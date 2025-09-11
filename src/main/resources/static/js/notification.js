@@ -72,9 +72,9 @@ function requestNotificationPermission() {
 // 페이지 로드시 알림 설정
 document.addEventListener('DOMContentLoaded', function() {
     requestNotificationPermission();
-    
+
     // 사용자 로그인 후 알림 서비스 연결
-    if (USER_ID) {
+    if (typeof USER_ID !== 'undefined') {
         window.notificationService = setupNotifications(USER_ID);
     }
 });

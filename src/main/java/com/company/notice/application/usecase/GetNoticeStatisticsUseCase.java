@@ -1,5 +1,6 @@
 package com.company.notice.application.usecase;
 
+import com.company.notice.domain.notice.entity.Notice;
 import com.company.notice.domain.notice.repository.NoticeRepository;
 import com.company.notice.domain.notice.repository.NoticeReadStatusRepository;
 import com.company.notice.domain.notice.valueobject.NoticeId;
@@ -18,14 +19,20 @@ public class GetNoticeStatisticsUseCase {
     public NoticeStatisticsDto execute(String noticeId) {
         NoticeId id = NoticeId.of(noticeId);
 
-        // TODO: 실제 통계 로직 구현
-        // 현재는 더미 데이터 반환
+        Notice notice = noticeRepository.findById(id)
+            .orElseThrow(() -> new IllegalArgumentException("공지사항을 찾을 수 없습니다."));
+
+        long totalUsers = noticeReadStatusRepository.countByNoticeId(id);
+        long readUsers = noticeReadStatusRepository.countByNoticeIdAndReadIsTrue(id);
+        long unreadUsers = totalUsers - readUsers;
+        double readRate = totalUsers == 0 ? 0.0 : (readUsers * 100.0) / totalUsers;
+
         return NoticeStatisticsDto.builder()
-            .noticeId(noticeId)
-            .totalUsers(50)
-            .readUsers(35)
-            .unreadUsers(15)
-            .readRate(70.0)
+            .noticeId(notice.getId().getValue())
+            .totalUsers(totalUsers)
+            .readUsers(readUsers)
+            .unreadUsers(unreadUsers)
+            .readRate(readRate)
             .build();
     }
 }
