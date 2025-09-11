@@ -62,7 +62,11 @@ public class FileUploadService {
     }
 
     public void deleteFile(String fileName) throws IOException {
-        Path filePath = Paths.get(uploadDir).resolve(fileName);
+        if (containsInvalidPath(fileName)) {
+            throw new IllegalArgumentException("허용되지 않는 파일 경로입니다.");
+        }
+
+        Path filePath = Paths.get(uploadDir).resolve(fileName).normalize();
         if (Files.exists(filePath)) {
             Files.delete(filePath);
             log.info("파일 삭제 완료: {}", fileName);
